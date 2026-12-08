@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lo Nuestro Café | Admin Menú</title>
+    <meta name="description" content="Panel de administración del menú de Lo Nuestro Café." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css?v=2.2" />
+    <style>
+      /* ── Layout Admin ── */
+      .admin-shell {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 24px 16px 60px;
+      }
+      .admin-topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid var(--line);
+        margin-bottom: 28px;
+      }
+      .admin-topbar h1 {
+        font-size: 1.4rem;
+        color: var(--primary);
+        margin: 0;
+      }
+      .admin-topbar p {
+        font-size: 0.82rem;
+        color: var(--muted);
+        margin: 2px 0 0;
+      }
+      .btn-back-menu {
+        background: rgba(45, 26, 20, 0.07);
+        color: var(--primary);
+        padding: 10px 18px;
+        border-radius: 999px;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 0.88rem;
+        transition: all 0.2s ease;
+      }
+      .btn-back-menu:hover {
+        background: var(--primary);
+        color: #fff;
+      }
+
+      /* ── Formulario ── */
+      .admin-form-card {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        padding: 28px 24px;
+        box-shadow: var(--shadow);
+        margin-bottom: 36px;
+      }
+      .admin-form-card h2 {
+        font-size: 1.1rem;
+        color: var(--primary);
+        margin: 0 0 20px;
+      }
+      .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+      @media (max-width: 600px) {
+        .form-grid { grid-template-columns: 1fr; }
+      }
+      .form-grid .full-width {
+        grid-column: 1 / -1;
+      }
+      .admin-form-card label {
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--muted);
+        display: block;
+        margin-bottom: 5px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+      .admin-form-card input,
+      .admin-form-card select,
+      .admin-form-card textarea {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 10px 14px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        font-family: inherit;
+        font-size: 0.95rem;
+        background: #fff;
+        color: var(--primary);
+        outline: none;
+        transition: border-color 0.2s;
+      }
+      .admin-form-card input:focus,
+      .admin-form-card select:focus,
+      .admin-form-card textarea:focus {
+        border-color: var(--accent);
+      }
+      .admin-form-card textarea {
+        resize: vertical;
+        min-height: 80px;
+      }
+      .form-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 20px;
+        flex-wrap: wrap;
+      }
+      .btn-save {
+        background: var(--primary);
+        color: #fff;
+        border: none;
+        border-radius: 999px;
+        padding: 12px 28px;
+        font-weight: 700;
+        font-size: 0.95rem;
+        cursor: pointer;
+        font-family: inherit;
+        transition: opacity 0.2s;
+      }
+      .btn-save:hover { opacity: 0.85; }
+      .btn-cancel {
+        background: rgba(45,26,20,0.07);
+        color: var(--primary);
+        border: none;
+        border-radius: 999px;
+        padding: 12px 24px;
+        font-weight: 700;
+        font-size: 0.95rem;
+        cursor: pointer;
+        font-family: inherit;
+        display: none;
+      }
+      .btn-cancel:hover { background: rgba(45,26,20,0.14); }
+      #editingLabel {
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--accent-strong);
+        display: none;
+        align-self: center;
+      }
+
+      /* ── Lista de artículos ── */
+      .admin-section-title {
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: var(--primary);
+        margin-bottom: 14px;
+      }
+      .admin-items-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .admin-item-row {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 14px 18px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        box-shadow: var(--shadow);
+        transition: border-color 0.2s;
+      }
+      .admin-item-row:hover { border-color: var(--accent); }
+      .admin-item-img {
+        width: 60px;
+        height: 60px;
+        object-fit: cover;
+        border-radius: 10px;
+        flex-shrink: 0;
+        background: var(--bg);
+      }
+      .admin-item-info {
+        flex: 1;
+        min-width: 0;
+      }
+      .admin-item-info strong {
+        display: block;
+        font-size: 0.95rem;
+        color: var(--primary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .admin-item-meta {
+        font-size: 0.78rem;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+      .admin-item-tag {
+        display: inline-block;
+        font-size: 0.72rem;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: rgba(199,123,67,0.12);
+        color: var(--accent-strong);
+        margin-left: 6px;
+      }
+      .admin-item-actions {
+        display: flex;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+      .btn-edit-item {
+        background: rgba(45,26,20,0.07);
+        color: var(--primary);
+        border: none;
+        border-radius: 999px;
+        padding: 7px 16px;
+        font-weight: 700;
+        font-size: 0.82rem;
+        cursor: pointer;
+        font-family: inherit;
+        transition: background 0.2s;
+      }
+      .btn-edit-item:hover { background: rgba(45,26,20,0.15); }
+      .btn-delete-item {
+        background: rgba(220, 50, 50, 0.08);
+        color: #c0392b;
+        border: none;
+        border-radius: 999px;
+        padding: 7px 14px;
+        font-weight: 700;
+        font-size: 0.82rem;
+        cursor: pointer;
+        font-family: inherit;
+        transition: background 0.2s;
+      }
+      .btn-delete-item:hover { background: rgba(220, 50, 50, 0.18); }
+
+      /* ── Toast ── */
+      .toast-container {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        pointer-events: none;
+      }
+      .toast {
+        background: var(--primary);
+        color: #fff;
+        padding: 12px 20px;
+        border-radius: 14px;
+        font-size: 0.88rem;
+        font-weight: 600;
+        opacity: 0;
+        transform: translateY(10px);
+        transition: opacity 0.3s, transform 0.3s;
+        pointer-events: none;
+      }
+      .toast.show { opacity: 1; transform: translateY(0); }
+      .toast.toast-success { background: #2d7a3e; }
+      .toast.toast-warning { background: #b46a00; }
+      .toast.toast-error   { background: #c0392b; }
+
+      /* ── Confirm dialog ── */
+      .confirm-backdrop {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,0.45);
+        z-index: 10000;
+        align-items: center;
+        justify-content: center;
+      }
+      .confirm-backdrop.open { display: flex; }
+      .confirm-box {
+        background: #fff;
+        border-radius: 20px;
+        padding: 28px 28px 24px;
+        max-width: 360px;
+        width: 90%;
+        box-shadow: 0 8px 40px rgba(0,0,0,0.18);
+        text-align: center;
+      }
+      .confirm-box h3 { font-size: 1.1rem; color: var(--primary); margin: 0 0 10px; }
+      .confirm-box p  { font-size: 0.9rem; color: var(--muted); margin: 0 0 20px; }
+      .confirm-actions { display: flex; gap: 10px; justify-content: center; }
+      .btn-confirm-yes {
+        background: #c0392b; color: #fff; border: none; border-radius: 999px;
+        padding: 10px 22px; font-weight: 700; cursor: pointer; font-family: inherit;
+      }
+      .btn-confirm-no {
+        background: rgba(45,26,20,0.08); color: var(--primary); border: none;
+        border-radius: 999px; padding: 10px 22px; font-weight: 700;
+        cursor: pointer; font-family: inherit;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="admin-shell">
+      <!-- Topbar -->
+      <div class="admin-topbar">
+        <div>
+          <h1>✏️ Administración del Menú</h1>
+          <p>Agrega, edita o elimina artículos del menú.</p>
+        </div>
+        <a class="btn-back-menu" href="index.html">← Volver al Menú</a>
+      </div>
+
+      <!-- Formulario de artículo -->
+      <div class="admin-form-card">
+        <h2 id="formTitle">➕ Agregar Artículo</h2>
+        <form id="itemForm" autocomplete="off">
+          <input type="hidden" id="itemId" />
+
+          <div class="form-grid">
+            <!-- Nombre -->
+            <div class="full-width">
+              <label for="itemName">Nombre del artículo *</label>
+              <input type="text" id="itemName" placeholder="Ej: Tiramisú Especial" required maxlength="80" />
+            </div>
+
+            <!-- Precio -->
+            <div>
+              <label for="itemPrice">Precio (USD) *</label>
+              <input type="number" id="itemPrice" placeholder="0.00" step="0.01" min="0" required />
+            </div>
+
+            <!-- Categoría -->
+            <div>
+              <label for="itemCategory">Categoría *</label>
+              <select id="itemCategory">
+                <option value="postres">Postres</option>
+                <option value="cafes">Cafés</option>
+                <option value="bebidas">Bebidas</option>
+                <option value="otros">Otros</option>
+              </select>
+            </div>
+
+            <!-- Tag -->
+            <div>
+              <label for="itemTag">Etiqueta</label>
+              <input type="text" id="itemTag" placeholder="Ej: Popular, Nuevo, Clásico" maxlength="20" />
+            </div>
+
+            <!-- Imagen -->
+            <div>
+              <label for="itemImage">URL de la imagen</label>
+              <input type="text" id="itemImage" placeholder="https://... o imagenes/foto.jpg" />
+            </div>
+
+            <!-- Descripción -->
+            <div class="full-width">
+              <label for="itemDescription">Descripción</label>
+              <textarea id="itemDescription" placeholder="Describe el artículo brevemente..." maxlength="400"></textarea>
+            </div>
+          </div>
+
+          <!-- Vista previa de imagen -->
+          <div id="imgPreviewWrap" style="margin-top:14px; display:none;">
+            <label>Vista previa:</label>
+            <img id="imgPreview" src="" alt="Vista previa" style="width:120px; height:80px; object-fit:cover; border-radius:10px; border:1px solid var(--line); margin-top:6px;" />
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn-save" id="btnSave">Guardar artículo</button>
+            <button type="button" class="btn-cancel" id="btnCancel">Cancelar edición</button>
+            <span id="editingLabel">✏️ Editando artículo existente</span>
+          </div>
+        </form>
+      </div>
+
+      <!-- Lista de artículos -->
+      <div class="admin-section-title">📋 Artículos del menú (<span id="itemCount">0</span>)</div>
+      <div class="admin-items-list" id="adminItemsList"></div>
+    </div>
+
+    <!-- Toast container -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Confirm dialog -->
+    <div class="confirm-backdrop" id="confirmBackdrop">
+      <div class="confirm-box">
+        <h3>¿Eliminar artículo?</h3>
+        <p id="confirmMsg">Esta acción no se puede deshacer.</p>
+        <div class="confirm-actions">
+          <button class="btn-confirm-yes" id="confirmYesBtn">Sí, eliminar</button>
+          <button class="btn-confirm-no" id="confirmNoBtn">Cancelar</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" defer></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" defer></script>
+    <script src="firebase-config.js?v=2.1" defer></script>
+    <script src="script.js?v=2.1" defer></script>
+    <script>
+      // ── Admin UI ─────────────────────────────────────────────────────────────
+      (function () {
+        // Esperar a que script.js termine de inicializar
+        window.addEventListener('load', initAdmin);
+
+        function initAdmin() {
+          renderAdminList();
+          bindForm();
+          bindConfirmDialog();
+          bindImagePreview();
+        }
+
+        // ── Toast ──
+        function toast(msg, type = 'success') {
+          const c = document.getElementById('toastContainer');
+          if (!c) return;
+          const t = document.createElement('div');
+          t.className = `toast toast-${type}`;
+          t.textContent = msg;
+          c.appendChild(t);
+          requestAnimationFrame(() => t.classList.add('show'));
+          setTimeout(() => {
+            t.classList.remove('show');
+            t.addEventListener('transitionend', () => t.remove(), { once: true });
+          }, 2600);
+        }
+
+        // ── Renderizar lista ──
+        function renderAdminList() {
+          const items = window.getAllMenuItems ? window.getAllMenuItems() : [];
+          const list  = document.getElementById('adminItemsList');
+          const count = document.getElementById('itemCount');
+          if (count) count.textContent = items.length;
+
+          if (!items.length) {
+            list.innerHTML = '<p style="color:var(--muted); text-align:center; padding:24px;">No hay artículos en el menú.</p>';
+            return;
+          }
+
+          list.innerHTML = items.map(item => `
+            <div class="admin-item-row" data-id="${item.id}">
+              <img
+                class="admin-item-img"
+                src="${escHtml(item.image || '')}"
+                alt="${escHtml(item.name)}"
+                onerror="this.src='https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=200&q=60'"
+              />
+              <div class="admin-item-info">
+                <strong>${escHtml(item.name)}</strong>
+                <div class="admin-item-meta">
+                  ${window.formatMoney ? window.formatMoney(item.price) : '$' + item.price}
+                  · ${escHtml(item.category)}
+                  <span class="admin-item-tag">${escHtml(item.tag || '')}</span>
+                </div>
+                <div class="admin-item-meta" style="margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:340px;">
+                  ${escHtml((item.description || '').substring(0, 80))}${item.description && item.description.length > 80 ? '…' : ''}
+                </div>
+              </div>
+              <div class="admin-item-actions">
+                <button class="btn-edit-item" type="button" data-id="${item.id}">✏️ Editar</button>
+                <button class="btn-delete-item" type="button" data-id="${item.id}" data-name="${escHtml(item.name)}">🗑️</button>
+              </div>
+            </div>
+          `).join('');
+
+          // Eventos de editar / eliminar
+          list.querySelectorAll('.btn-edit-item').forEach(btn => {
+            btn.addEventListener('click', () => loadItemIntoForm(Number(btn.dataset.id)));
+          });
+          list.querySelectorAll('.btn-delete-item').forEach(btn => {
+            btn.addEventListener('click', () => openConfirm(Number(btn.dataset.id), btn.dataset.name));
+          });
+        }
+
+        // ── Formulario ──
+        let editingId = null;
+
+        function bindForm() {
+          const form       = document.getElementById('itemForm');
+          const btnCancel  = document.getElementById('btnCancel');
+          const imgInput   = document.getElementById('itemImage');
+
+          form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            saveItem();
+          });
+          btnCancel.addEventListener('click', resetForm);
+        }
+
+        function bindImagePreview() {
+          const imgInput = document.getElementById('itemImage');
+          imgInput.addEventListener('input', updatePreview);
+        }
+
+        function updatePreview() {
+          const url  = document.getElementById('itemImage').value.trim();
+          const wrap = document.getElementById('imgPreviewWrap');
+          const img  = document.getElementById('imgPreview');
+          if (url) {
+            wrap.style.display = 'block';
+            img.src = url;
+          } else {
+            wrap.style.display = 'none';
+            img.src = '';
+          }
+        }
+
+        function loadItemIntoForm(id) {
+          const items = window.getAllMenuItems ? window.getAllMenuItems() : [];
+          const item  = items.find(i => i.id === id);
+          if (!item) return;
+
+          editingId = id;
+          document.getElementById('itemId').value          = id;
+          document.getElementById('itemName').value        = item.name || '';
+          document.getElementById('itemPrice').value       = item.price || '';
+          document.getElementById('itemCategory').value   = item.category || 'postres';
+          document.getElementById('itemTag').value         = item.tag || '';
+          document.getElementById('itemImage').value       = item.image || '';
+          document.getElementById('itemDescription').value = item.description || '';
+
+          document.getElementById('formTitle').textContent  = '✏️ Editando artículo';
+          document.getElementById('btnSave').textContent    = 'Guardar cambios';
+          document.getElementById('btnCancel').style.display  = 'inline-block';
+          document.getElementById('editingLabel').style.display = 'inline-block';
+
+          updatePreview();
+          document.getElementById('itemName').focus();
+          document.getElementById('itemForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function resetForm() {
+          editingId = null;
+          document.getElementById('itemForm').reset();
+          document.getElementById('itemId').value = '';
+          document.getElementById('formTitle').textContent   = '➕ Agregar Artículo';
+          document.getElementById('btnSave').textContent     = 'Guardar artículo';
+          document.getElementById('btnCancel').style.display   = 'none';
+          document.getElementById('editingLabel').style.display = 'none';
+          document.getElementById('imgPreviewWrap').style.display = 'none';
+        }
+
+        function saveItem() {
+          const name        = document.getElementById('itemName').value.trim();
+          const priceRaw    = document.getElementById('itemPrice').value;
+          const category    = document.getElementById('itemCategory').value;
+          const tag         = document.getElementById('itemTag').value.trim();
+          const image       = document.getElementById('itemImage').value.trim();
+          const description = document.getElementById('itemDescription').value.trim();
+          const price       = parseFloat(priceRaw);
+
+          if (!name) { toast('El nombre es obligatorio.', 'warning'); return; }
+          if (isNaN(price) || price < 0) { toast('Ingresa un precio válido.', 'warning'); return; }
+
+          // Determinar ID
+          let id = editingId;
+          if (!id) {
+            // Generar nuevo ID único
+            const existing = window.getAllMenuItems ? window.getAllMenuItems() : [];
+            const maxId = existing.reduce((m, i) => Math.max(m, i.id || 0), 0);
+            id = maxId + 1;
+          }
+
+          const newItem = { id, name, price, category, tag, image, description };
+
+          if (window.saveCustomItem) {
+            window.saveCustomItem(newItem);
+            toast(editingId ? '✅ Artículo actualizado correctamente.' : '✅ Artículo agregado al menú.', 'success');
+          } else {
+            toast('Error: función saveCustomItem no disponible.', 'error');
+            return;
+          }
+
+          resetForm();
+          setTimeout(renderAdminList, 100);
+        }
+
+        // ── Confirmar eliminación ──
+        let pendingDeleteId = null;
+
+        function openConfirm(id, name) {
+          pendingDeleteId = id;
+          document.getElementById('confirmMsg').textContent =
+            `¿Estás seguro de que deseas eliminar "${name}"? Esta acción no se puede deshacer.`;
+          document.getElementById('confirmBackdrop').classList.add('open');
+        }
+
+        function closeConfirm() {
+          pendingDeleteId = null;
+          document.getElementById('confirmBackdrop').classList.remove('open');
+        }
+
+        function bindConfirmDialog() {
+          document.getElementById('confirmYesBtn').addEventListener('click', () => {
+            if (pendingDeleteId !== null && window.deleteMenuItem) {
+              window.deleteMenuItem(pendingDeleteId);
+              toast('🗑️ Artículo eliminado.', 'warning');
+              closeConfirm();
+              setTimeout(renderAdminList, 100);
+            }
+          });
+          document.getElementById('confirmNoBtn').addEventListener('click', closeConfirm);
+          document.getElementById('confirmBackdrop').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('confirmBackdrop')) closeConfirm();
+          });
+          document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeConfirm();
+          });
+        }
+
+        // ── Escape HTML ──
+        function escHtml(str) {
+          return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+        }
+      })();
+    </script>
+  </body>
+</html>

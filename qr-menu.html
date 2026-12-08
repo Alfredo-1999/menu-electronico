@@ -1,0 +1,1755 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lo Nuestro Café | Generador y Códigos QR</title>
+    <meta
+      name="description"
+      content="Generador y administrador de códigos QR para mesas y menú digital de Lo Nuestro Café."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css?v=2.1" />
+    <!-- Librerías de QR y Escáner -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+    <style>
+      /* --- Estilos específicos para la sección QR --- */
+      .qr-container-shell {
+        max-width: 1080px;
+        margin: 0 auto;
+      }
+
+      
+      .qr-nav-tabs {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 24px;
+        border-bottom: 1px solid var(--line);
+        padding-bottom: 12px;
+        flex-wrap: wrap;
+      }
+
+      .qr-nav-tab {
+        background: rgba(255, 255, 255, 0.6);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 9px 18px;
+        font-size: 0.88rem;
+        font-weight: 600;
+        color: var(--muted);
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+
+      .qr-nav-tab:hover {
+        background: #fff;
+        color: var(--primary);
+      }
+
+      .qr-nav-tab.active {
+        background: var(--primary);
+        color: #fff;
+        border-color: var(--primary);
+        box-shadow: 0 4px 14px rgba(45, 26, 20, 0.2);
+      }
+
+      .tab-content {
+        display: none;
+      }
+
+      .tab-content.active {
+        display: block;
+      }
+
+      /* Grid principal de configuración y preview */
+      .qr-workspace-grid {
+        display: grid;
+        grid-template-columns: 1fr 1.15fr;
+        gap: 28px;
+        align-items: start;
+      }
+
+      @media (max-width: 860px) {
+        .qr-workspace-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .qr-card-panel {
+        background: rgba(255, 255, 255, 0.75);
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        padding: 24px;
+        box-shadow: var(--shadow);
+      }
+
+      .qr-card-panel h2 {
+        font-size: 1.25rem;
+        margin-top: 0;
+        margin-bottom: 8px;
+        color: var(--primary);
+      }
+
+      .panel-desc {
+        font-size: 0.84rem;
+        color: var(--muted);
+        margin-bottom: 20px;
+      }
+
+      .form-group {
+        margin-bottom: 18px;
+      }
+
+      .form-group label {
+        display: block;
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: var(--primary-soft);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        margin-bottom: 6px;
+      }
+
+      .form-input {
+        width: 100%;
+        padding: 10px 14px;
+        border-radius: 12px;
+        border: 1px solid rgba(69, 41, 29, 0.2);
+        font-family: inherit;
+        font-size: 0.92rem;
+        font-weight: 500;
+        background: #fff;
+        outline: none;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      .form-input:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(199, 123, 67, 0.18);
+      }
+
+      .table-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 8px;
+      }
+
+      .chip-btn {
+        background: rgba(45, 26, 20, 0.05);
+        border: 1px solid rgba(69, 41, 29, 0.12);
+        border-radius: 999px;
+        padding: 5px 12px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--primary);
+        cursor: pointer;
+        transition: all 0.15s ease;
+      }
+
+      .chip-btn:hover {
+        background: rgba(199, 123, 67, 0.15);
+        border-color: var(--accent);
+      }
+
+      .chip-btn.selected {
+        background: var(--accent);
+        color: #fff;
+        border-color: var(--accent);
+      }
+
+      /* Preview del Atril Imprimible / Tarjeta de Mesa */
+      .stand-preview-wrapper {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .table-stand-card {
+        width: 100%;
+        max-width: 380px;
+        background: #ffffff;
+        border: 2px solid rgba(69, 41, 29, 0.15);
+        border-radius: 26px;
+        padding: 28px 24px;
+        text-align: center;
+        box-shadow: 0 20px 40px rgba(45, 26, 20, 0.14);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .table-stand-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 8px;
+        background: linear-gradient(90deg, var(--primary) 0%, var(--accent) 50%, var(--primary-soft) 100%);
+      }
+
+      .stand-brand {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        margin-bottom: 8px;
+      }
+
+      .stand-logo {
+        width: 44px;
+        height: 44px;
+        border-radius: 14px;
+        background: linear-gradient(135deg, var(--primary) 0%, var(--primary-soft) 100%);
+        color: #fff;
+        font-size: 1.5rem;
+        font-weight: 800;
+        display: grid;
+        place-items: center;
+      }
+
+      .stand-title {
+        font-size: 1.3rem;
+        font-weight: 800;
+        color: var(--primary);
+        letter-spacing: -0.03em;
+        margin: 0;
+      }
+
+      .stand-table-badge {
+        display: inline-block;
+        background: var(--accent-soft);
+        color: var(--accent-strong);
+        font-size: 1.1rem;
+        font-weight: 800;
+        padding: 5px 18px;
+        border-radius: 999px;
+        margin: 8px 0 16px;
+        border: 1px solid rgba(199, 123, 67, 0.3);
+        letter-spacing: 0.02em;
+      }
+
+      .stand-qr-box {
+        background: #faf7f4;
+        padding: 18px;
+        border-radius: 20px;
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        border: 1px dashed rgba(69, 41, 29, 0.2);
+        margin-bottom: 14px;
+      }
+
+      .stand-qr-box #qrcodeCanvas {
+        display: block;
+      }
+
+      .stand-qr-box #qrcodeCanvas img,
+      .stand-qr-box #qrcodeCanvas canvas {
+        display: block;
+        margin: 0 auto;
+        border-radius: 8px;
+      }
+
+      .stand-instructions {
+        margin: 0 0 14px;
+        font-size: 0.88rem;
+        font-weight: 600;
+        color: var(--primary);
+      }
+
+      .stand-steps {
+        font-size: 0.76rem;
+        color: var(--muted);
+        text-align: left;
+        background: rgba(45, 26, 20, 0.03);
+        padding: 10px 14px;
+        border-radius: 12px;
+        margin-bottom: 12px;
+        line-height: 1.45;
+      }
+
+      .stand-steps ol {
+        margin: 0;
+        padding-left: 18px;
+      }
+
+      .stand-wifi {
+        font-size: 0.75rem;
+        color: var(--primary-soft);
+        background: #fdf6ec;
+        border: 1px solid #f2dfc5;
+        border-radius: 10px;
+        padding: 6px 10px;
+        margin-top: 6px;
+      }
+
+      .stand-url-text {
+        font-size: 0.7rem;
+        color: var(--muted);
+        word-break: break-all;
+        margin-top: 10px;
+      }
+
+      /* Botones de acción del stand */
+      .stand-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        width: 100%;
+        max-width: 380px;
+        margin-top: 18px;
+      }
+
+      .btn-action-primary {
+        grid-column: 1 / -1;
+        background: linear-gradient(135deg, var(--accent) 0%, var(--accent-strong) 100%);
+        color: #fff;
+        border: none;
+        border-radius: 999px;
+        padding: 12px 18px;
+        font-size: 0.92rem;
+        font-weight: 700;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        box-shadow: 0 10px 20px rgba(167, 94, 47, 0.25);
+        transition: transform 0.15s ease;
+      }
+
+      .btn-action-primary:hover {
+        transform: translateY(-2px);
+      }
+
+      .btn-action-secondary {
+        background: #fff;
+        color: var(--primary);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 10px 14px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        text-decoration: none;
+        transition: all 0.15s ease;
+      }
+
+      .btn-action-secondary:hover {
+        background: rgba(45, 26, 20, 0.05);
+        border-color: var(--primary-soft);
+      }
+
+      /* Pestaña de Lote / Batch Print */
+      .batch-print-section {
+        background: rgba(255, 255, 255, 0.75);
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        padding: 24px;
+        box-shadow: var(--shadow);
+      }
+
+      .batch-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 14px;
+        margin-bottom: 24px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .batch-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 20px;
+      }
+
+      .batch-card {
+        background: #fff;
+        border: 1px solid rgba(69, 41, 29, 0.15);
+        border-radius: 18px;
+        padding: 16px;
+        text-align: center;
+        box-shadow: 0 6px 16px rgba(45, 26, 20, 0.06);
+        page-break-inside: avoid;
+      }
+
+      .batch-card .mini-qr-box {
+        width: 140px;
+        height: 140px;
+        margin: 10px auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #faf7f4;
+        border-radius: 12px;
+        padding: 6px;
+      }
+
+      .batch-card .mini-qr-box img,
+      .batch-card .mini-qr-box canvas {
+        width: 128px !important;
+        height: 128px !important;
+      }
+
+      /* Pestaña de Escáner */
+      .scanner-panel {
+        max-width: 540px;
+        margin: 0 auto;
+        background: rgba(255, 255, 255, 0.85);
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        padding: 24px;
+        text-align: center;
+        box-shadow: var(--shadow);
+      }
+
+      #scannerContainer {
+        width: 100%;
+        max-width: 400px;
+        margin: 16px auto;
+        border-radius: 16px;
+        overflow: hidden;
+        border: 2px dashed var(--accent);
+      }
+
+      .scanner-status {
+        font-size: 0.88rem;
+        color: var(--muted);
+        margin-top: 12px;
+      }
+
+      /* --- Reglas de Impresión (@media print) --- */
+      @media print {
+        body {
+          background: #fff !important;
+          color: #000 !important;
+          padding: 0 !important;
+          margin: 0 !important;
+        }
+
+        .topbar,
+        .site-footer,
+        .qr-nav-tabs,
+        .qr-workspace-grid > .qr-card-panel,
+        .stand-actions,
+        .batch-toolbar,
+        #toastContainer,
+        .floating-whatsapp {
+          display: none !important;
+        }
+
+        .page-shell,
+        .qr-container-shell {
+          max-width: 100% !important;
+          padding: 0 !important;
+          margin: 0 !important;
+        }
+
+        /* Si se imprime la vista individual */
+        #tabIndividual.active .table-stand-card {
+          box-shadow: none !important;
+          border: 2px solid #2d1a14 !important;
+          margin: 20px auto !important;
+          max-width: 420px !important;
+        }
+
+        /* Si se imprime el lote de mesas */
+        #tabBatch.active .batch-grid {
+          display: grid !important;
+          grid-template-columns: repeat(2, 1fr) !important;
+          gap: 16px !important;
+          padding: 10px !important;
+        }
+
+        #tabBatch.active .batch-card {
+          box-shadow: none !important;
+          border: 1px dashed #2d1a14 !important;
+          margin: 0 !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page-shell">
+      <!-- Barra Superior -->
+      <header class="topbar">
+        <div class="brand-wrap">
+          <div class="brand-mark">L</div>
+          <div>
+            <p class="eyebrow">Lo Nuestro Café · Herramienta Digital</p>
+            <h1>Generador de Menú QR</h1>
+          </div>
+        </div>
+        <div class="header-actions">
+          <a class="btn-action-secondary" href="index.html">← Menú Digital</a>
+          <a class="btn-action-secondary" href="kitchen.html">Panel de Cocina →</a>
+          <button class="btn-action-primary" id="headerAdminBtn" type="button" style="cursor: pointer;">
+            🍰 Subir / Gestionar Artículos
+          </button>
+        </div>
+      </header>
+
+      <main class="qr-container-shell">
+        <!-- Navegación de Pestañas -->
+        <nav class="qr-nav-tabs" aria-label="Opciones de QR">
+          <button class="qr-nav-tab active" data-tab="tabIndividual" type="button">
+            📱 Tarjeta / QR de Mesa
+          </button>
+          <button class="qr-nav-tab" data-tab="tabBatch" type="button">
+            🖨️ Imprimir Todas las Mesas (Lote)
+          </button>
+          <button class="qr-nav-tab" data-tab="tabScanner" type="button">
+            📷 Escanear con Cámara
+          </button>
+          <button class="qr-nav-tab" data-tab="tabMenuAdmin" type="button">
+            🍰 Subir / Gestionar Artículos del Menú
+          </button>
+        </nav>
+
+        <!-- PESTAÑA 1: GENERADOR INDIVIDUAL Y ATRIL -->
+        <section id="tabIndividual" class="tab-content active">
+          <div class="qr-workspace-grid">
+            <!-- Formulario de Configuración -->
+            <div class="qr-card-panel">
+              <h2>Configurar Código QR</h2>
+              <p class="panel-desc">
+                Personaliza la mesa o ubicación. El código QR actualizará la URL automáticamente con el parámetro exacto.
+              </p>
+
+              <div class="form-group">
+                <label for="tableNameInput">Nombre o Número de Mesa</label>
+                <input
+                  type="text"
+                  id="tableNameInput"
+                  class="form-input"
+                  placeholder="Ej: Mesa 1, Barra, Terraza, Menú General"
+                  value="Mesa 1"
+                />
+                <div class="table-chips" id="quickTableChips">
+                  <button class="chip-btn" data-val="" type="button">General</button>
+                  <button class="chip-btn selected" data-val="Mesa 1" type="button">Mesa 1</button>
+                  <button class="chip-btn" data-val="Mesa 2" type="button">Mesa 2</button>
+                  <button class="chip-btn" data-val="Mesa 3" type="button">Mesa 3</button>
+                  <button class="chip-btn" data-val="Mesa 4" type="button">Mesa 4</button>
+                  <button class="chip-btn" data-val="Mesa 5" type="button">Mesa 5</button>
+                  <button class="chip-btn" data-val="Mesa 6" type="button">Mesa 6</button>
+                  <button class="chip-btn" data-val="Barra" type="button">Barra</button>
+                  <button class="chip-btn" data-val="Terraza" type="button">Terraza</button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="baseUrlInput">URL Base de la Aplicación</label>
+                <input
+                  type="url"
+                  id="baseUrlInput"
+                  class="form-input"
+                  placeholder="https://..."
+                />
+                <small style="color: var(--muted); font-size: 0.74rem; display: block; margin-top: 4px;">
+                  Detectada automáticamente. Puedes alternar a la URL de Firebase o dominio oficial.
+                </small>
+              </div>
+
+              <div class="form-group">
+                <label>Información Wi-Fi para Clientes (Opcional)</label>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                  <input
+                    type="text"
+                    id="wifiSsidInput"
+                    class="form-input"
+                    placeholder="Red: Lo Nuestro Café"
+                    value="Lo Nuestro WiFi"
+                  />
+                  <input
+                    type="text"
+                    id="wifiPassInput"
+                    class="form-input"
+                    placeholder="Clave: cafe2024"
+                    value="cafe2024"
+                  />
+                </div>
+              </div>
+
+              <div style="margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line);">
+                <p style="font-size: 0.8rem; color: var(--muted); margin: 0;">
+                  💡 <strong>Consejo:</strong> Al escanear este QR en una mesa, los pedidos enviados a WhatsApp y a la Cocina quedarán marcados automáticamente con ese número de mesa.
+                </p>
+              </div>
+            </div>
+
+            <!-- Vista Previa de la Tarjeta / Atril de Mesa -->
+            <div class="stand-preview-wrapper">
+              <div class="table-stand-card" id="printableTableCard">
+                <div class="stand-brand">
+                  <div class="stand-logo">L</div>
+                  <h3 class="stand-title">Lo Nuestro Café</h3>
+                </div>
+
+                <div class="stand-table-badge" id="standTableBadge">MESA 1</div>
+
+                <div class="stand-qr-box">
+                  <div id="qrcodeCanvas"></div>
+                </div>
+
+                <p class="stand-instructions">Escanea con la cámara de tu celular</p>
+                <div class="stand-steps">
+                  <ol>
+                    <li>Abre tu cámara y enfoca el código QR</li>
+                    <li>Explora nuestro menú y añade tus favoritos</li>
+                    <li>Envía tu pedido directo a cocina y WhatsApp</li>
+                  </ol>
+                </div>
+
+                <div class="stand-wifi" id="standWifiBox">
+                  📶 <strong>Wi-Fi:</strong> <span id="standWifiSsid">Lo Nuestro WiFi</span> &nbsp;|&nbsp; 
+                  🔑 <strong>Clave:</strong> <span id="standWifiPass">cafe2024</span>
+                </div>
+
+                <div class="stand-url-text" id="standUrlText"></div>
+              </div>
+
+              <!-- Acciones del Generador -->
+              <div class="stand-actions">
+                <button class="btn-action-primary" id="btnPrintCard" type="button">
+                  🖨️ Imprimir Tarjeta de Mesa
+                </button>
+                <button class="btn-action-secondary" id="btnDownloadQr" type="button">
+                  📥 Descargar QR (PNG)
+                </button>
+                <button class="btn-action-secondary" id="btnCopyUrl" type="button">
+                  📋 Copiar Enlace
+                </button>
+                <a class="btn-action-secondary" id="btnTestUrl" href="#" target="_blank" style="grid-column: 1 / -1; justify-content: center;">
+                  🚀 Abrir y Probar este Menú →
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PESTAÑA 2: IMPRESIÓN POR LOTE (TODAS LAS MESAS) -->
+        <section id="tabBatch" class="tab-content">
+          <div class="batch-print-section">
+            <div class="batch-toolbar">
+              <div>
+                <h2 style="margin: 0; font-size: 1.25rem;">Hojas de Mesas para Recortar</h2>
+                <p style="margin: 4px 0 0; font-size: 0.84rem; color: var(--muted);">
+                  Imprime todos los códigos QR juntos para colocarlos en atriles acrílicos o stickers.
+                </p>
+              </div>
+              <button class="btn-action-primary" id="btnPrintBatch" type="button" style="padding: 10px 20px;">
+                🖨️ Imprimir Todas las Mesas
+              </button>
+            </div>
+
+            <div class="batch-grid" id="batchContainer">
+              <!-- Se generará dinámicamente con JS -->
+            </div>
+          </div>
+        </section>
+
+        <!-- PESTAÑA 3: ESCÁNER CON CÁMARA -->
+        <section id="tabScanner" class="tab-content">
+          <div class="scanner-panel">
+            <h2>Escanear Código QR</h2>
+            <p class="panel-desc">
+              Apunta la cámara a cualquier código QR de Lo Nuestro Café para abrir el menú correspondiente.
+            </p>
+
+            <div id="scannerContainer"></div>
+
+            <div style="display: flex; gap: 10px; justify-content: center; margin-top: 14px;">
+              <button class="btn-action-primary" id="btnStartScan" type="button">
+                📷 Iniciar Cámara
+              </button>
+              <button class="btn-action-secondary" id="btnStopScan" type="button" style="display: none;">
+                ⏹️ Detener Cámara
+              </button>
+            </div>
+
+            <div id="scannerStatus" class="scanner-status">Cámara inactiva</div>
+          </div>
+        </section>
+
+        <!-- PESTAÑA 4: ADMINISTRADOR DE ARTÍCULOS DEL MENÚ -->
+        <section id="tabMenuAdmin" class="tab-content">
+          <div class="qr-workspace-grid">
+            <!-- Formulario de Creación / Edición -->
+            <div class="qr-card-panel">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                <h2 id="adminFormTitle" style="margin: 0;">➕ Subir Nuevo Artículo</h2>
+                <span id="adminFormModeBadge" style="font-size: 0.72rem; padding: 4px 8px; border-radius: 999px; background: rgba(199,123,67,0.15); color: var(--accent-strong); font-weight: 700; display: none;">Modo Edición</span>
+              </div>
+              <p class="panel-desc">
+                Agrega nuevos cafés, postres o platos al menú. Se guardan con la misma estructura y precios en euros.
+              </p>
+
+              <form id="menuItemAdminForm">
+                <input type="hidden" id="itemEditId" value="" />
+
+                <!-- Nombre -->
+                <div class="form-group">
+                  <label for="itemAdminName">Nombre del Artículo *</label>
+                  <input
+                    type="text"
+                    id="itemAdminName"
+                    class="form-input"
+                    placeholder="Ej: Torta Selva Negra, Frappuccino Moka..."
+                    required
+                  />
+                </div>
+
+                <!-- Precio y Categoría -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px;">
+                  <div>
+                    <label style="display: block; font-size: 0.8rem; font-weight: 700; color: var(--primary-soft); text-transform: uppercase; margin-bottom: 6px;">
+                      Precio (€) *
+                    </label>
+                    <input
+                      type="number"
+                      id="itemAdminPrice"
+                      class="form-input"
+                      step="0.05"
+                      min="0"
+                      placeholder="Ej: 3.50"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label style="display: block; font-size: 0.8rem; font-weight: 700; color: var(--primary-soft); text-transform: uppercase; margin-bottom: 6px;">
+                      Categoría *
+                    </label>
+                    <select id="itemAdminCategory" class="form-input" style="cursor: pointer;">
+                      <option value="cafes">☕ Cafés</option>
+                      <option value="postres" selected>🍰 Postres</option>
+                      <option value="__nueva__">➕ Otra categoría...</option>
+                    </select>
+                  </div>
+                </div>
+
+                <!-- Categoría personalizada -->
+                <div class="form-group" id="customCategoryWrap" style="display: none;">
+                  <label for="itemAdminCustomCategory">Escribe la nueva categoría</label>
+                  <input
+                    type="text"
+                    id="itemAdminCustomCategory"
+                    class="form-input"
+                    placeholder="Ej: desayunos, bebidas, bolleria..."
+                  />
+                </div>
+
+                <!-- Etiqueta / Tag -->
+                <div class="form-group">
+                  <label for="itemAdminTag">Etiqueta Destacada (Tag)</label>
+                  <input
+                    type="text"
+                    id="itemAdminTag"
+                    class="form-input"
+                    placeholder="Ej: Nuevo, Popular, Favorito, Especial, Clásico..."
+                    value="Nuevo"
+                  />
+                  <div class="table-chips" style="margin-top: 8px;" id="adminTagChips">
+                    <button class="chip-btn tag-chip" data-tag="Nuevo" type="button">Nuevo</button>
+                    <button class="chip-btn tag-chip" data-tag="Popular" type="button">Popular</button>
+                    <button class="chip-btn tag-chip" data-tag="Favorito" type="button">Favorito</button>
+                    <button class="chip-btn tag-chip" data-tag="Especial" type="button">Especial</button>
+                    <button class="chip-btn tag-chip" data-tag="Clásico" type="button">Clásico</button>
+                    <button class="chip-btn tag-chip" data-tag="Bebida" type="button">Bebida</button>
+                  </div>
+                </div>
+
+                <!-- Descripción -->
+                <div class="form-group">
+                  <label for="itemAdminDescription">Descripción Detallada *</label>
+                  <textarea
+                    id="itemAdminDescription"
+                    class="form-input"
+                    rows="3"
+                    placeholder="Describe ingredientes, sabores o notas especiales..."
+                    required
+                    style="resize: vertical; min-height: 75px;"
+                  ></textarea>
+                </div>
+
+                <!-- Imagen -->
+                <div class="form-group">
+                  <label>Fotografía del Artículo</label>
+                  <div style="display: flex; gap: 8px; margin-bottom: 8px; flex-wrap: wrap;">
+                    <label class="btn-action-secondary" style="font-size: 0.82rem; padding: 7px 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+                      📁 Subir foto de mi dispositivo
+                      <input type="file" id="itemAdminFileInput" accept="image/*" style="display: none;" />
+                    </label>
+                    <button class="btn-action-secondary" id="btnAdminSampleImage" type="button" style="font-size: 0.82rem; padding: 7px 12px;">
+                      🖼️ Foto sugerida
+                    </button>
+                  </div>
+                  <input
+                    type="text"
+                    id="itemAdminImageUrl"
+                    class="form-input"
+                    placeholder="URL externa o ruta local (Ej: imagenes/mifoto.jpg)"
+                  />
+                </div>
+
+                <!-- Botones de Acción del Formulario -->
+                <div style="display: flex; gap: 10px; margin-top: 20px;">
+                  <button type="submit" id="btnAdminSaveItem" class="btn-action-primary" style="flex: 1;">
+                    💾 Publicar Artículo en el Menú
+                  </button>
+                  <button type="button" id="btnAdminCancelEdit" class="btn-action-secondary" style="display: none;">
+                    Cancelar
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Vista Previa en Vivo -->
+            <div>
+              <div class="qr-card-panel" style="position: sticky; top: 20px;">
+                <h2>Vista Previa en Vivo</h2>
+                <p class="panel-desc">
+                  Así se verá la tarjeta en el Menú Digital del cliente en tiempo real:
+                </p>
+
+                <!-- Tarjeta Preview con clase idéntica del Menú Digital -->
+                <div id="itemAdminLivePreview" style="margin-bottom: 20px;"></div>
+
+                <!-- Visualizador de Estructura de Datos (JSON) -->
+                <div style="background: rgba(45,26,20,0.04); border: 1px solid var(--line); border-radius: 14px; padding: 14px;">
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                    <strong style="font-size: 0.78rem; text-transform: uppercase; color: var(--primary-soft); letter-spacing: 0.04em;">
+                      Estructura del Artículo (JSON)
+                    </strong>
+                    <button id="btnCopyJsonItem" class="chip-btn" type="button" style="font-size: 0.72rem; padding: 3px 8px;">
+                      📋 Copiar
+                    </button>
+                  </div>
+                  <pre id="itemAdminJsonPreview" style="margin: 0; font-size: 0.74rem; color: var(--primary); background: #fff; padding: 10px; border-radius: 8px; border: 1px solid rgba(69,41,29,0.1); overflow-x: auto; max-height: 140px; font-family: Consolas, monospace;"></pre>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Catálogo Completo y Administración de Artículos -->
+          <div class="qr-card-panel" style="margin-top: 28px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 18px; border-bottom: 1px solid var(--line); padding-bottom: 14px;">
+              <div>
+                <h2 style="margin: 0; font-size: 1.25rem;">Catálogo Completo del Menú</h2>
+                <p class="panel-desc" style="margin: 4px 0 0 0;">
+                  Gestiona, edita o elimina los artículos activos en la carta.
+                </p>
+              </div>
+
+              <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+                <div class="table-chips" id="adminCatalogFilters">
+                  <button class="chip-btn selected" data-filter="todos" type="button">Todos</button>
+                  <button class="chip-btn" data-filter="cafes" type="button">Cafés</button>
+                  <button class="chip-btn" data-filter="postres" type="button">Postres</button>
+                  <button class="chip-btn" data-filter="custom" type="button">Nuevos</button>
+                </div>
+                <button id="btnCopyFullScript" class="btn-action-secondary" type="button" style="font-size: 0.82rem; padding: 7px 12px;">
+                  📋 Copiar lista para script.js
+                </button>
+              </div>
+            </div>
+
+            <div id="adminItemsGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 16px;">
+              <!-- Tarjetas del catálogo administrable -->
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- Pie de página -->
+      <footer class="site-footer">
+        <div>
+          <p>© Lo Nuestro Café. Sistema de Menú y Comandas Digitales.</p>
+        </div>
+        <div>
+          <a href="index.html">Menú</a> · 
+          <a href="kitchen.html">Cocina en Vivo</a> · 
+          <a href="qr-menu.html">Generador QR</a>
+        </div>
+      </footer>
+    </div>
+
+    <!-- Contenedor de Toasts -->
+    <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+    <!-- Firebase y Lógica Central del Menú -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <script src="firebase-config.js?v=2.2"></script>
+    <script src="script.js?v=2.2"></script>
+
+    <script>
+      (function () {
+        // --- Referencias DOM ---
+        const tabButtons = document.querySelectorAll('.qr-nav-tab');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        const tableNameInput = document.getElementById('tableNameInput');
+        const quickChips = document.querySelectorAll('#quickTableChips .chip-btn');
+        const baseUrlInput = document.getElementById('baseUrlInput');
+        const wifiSsidInput = document.getElementById('wifiSsidInput');
+        const wifiPassInput = document.getElementById('wifiPassInput');
+
+        const standTableBadge = document.getElementById('standTableBadge');
+        const qrcodeCanvas = document.getElementById('qrcodeCanvas');
+        const standWifiBox = document.getElementById('standWifiBox');
+        const standWifiSsid = document.getElementById('standWifiSsid');
+        const standWifiPass = document.getElementById('standWifiPass');
+        const standUrlText = document.getElementById('standUrlText');
+
+        const btnPrintCard = document.getElementById('btnPrintCard');
+        const btnDownloadQr = document.getElementById('btnDownloadQr');
+        const btnCopyUrl = document.getElementById('btnCopyUrl');
+        const btnTestUrl = document.getElementById('btnTestUrl');
+
+        const batchContainer = document.getElementById('batchContainer');
+        const btnPrintBatch = document.getElementById('btnPrintBatch');
+
+        const btnStartScan = document.getElementById('btnStartScan');
+        const btnStopScan = document.getElementById('btnStopScan');
+        const scannerStatus = document.getElementById('scannerStatus');
+        const toastContainer = document.getElementById('toastContainer');
+
+        let html5QrCodeScanner = null;
+        let qrCodeInstance = null;
+
+        // --- Toast Utility ---
+        function showToast(message, type = 'info') {
+          if (!toastContainer) return;
+          const toast = document.createElement('div');
+          toast.className = `toast toast-${type}`;
+          toast.textContent = message;
+          toastContainer.appendChild(toast);
+
+          requestAnimationFrame(() => toast.classList.add('show'));
+          setTimeout(() => {
+            toast.classList.remove('show');
+            toast.addEventListener('transitionend', () => toast.remove(), { once: true });
+          }, 2400);
+        }
+
+        // --- Gestión de Pestañas ---
+        tabButtons.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            tabButtons.forEach((b) => b.classList.remove('active'));
+            tabContents.forEach((c) => c.classList.remove('active'));
+
+            btn.classList.add('active');
+            const targetId = btn.dataset.tab;
+            const targetContent = document.getElementById(targetId);
+            if (targetContent) {
+              targetContent.classList.add('active');
+            }
+
+            if (targetId === 'tabBatch') {
+              renderBatchGrid();
+            } else if (targetId === 'tabMenuAdmin') {
+              renderAdminCatalog();
+              updateAdminPreview();
+            } else if (targetId !== 'tabScanner' && html5QrCodeScanner) {
+              stopScanner();
+            }
+          });
+        });
+
+        // --- Cálculo de URL Base ---
+        function getComputedBaseUrl() {
+          if (baseUrlInput.value.trim()) {
+            return baseUrlInput.value.trim().replace(/\/$/, '');
+          }
+          let base = window.location.href.split('?')[0].replace('qr-menu.html', 'index.html');
+          if (base === window.location.href) {
+            base = window.location.origin + '/index.html';
+          }
+          return base;
+        }
+
+        // Inicializar URL base en el input
+        let defaultBase = window.location.href.split('?')[0].replace('qr-menu.html', 'index.html');
+        if (defaultBase === window.location.href) {
+          defaultBase = window.location.origin + '/index.html';
+        }
+        baseUrlInput.value = defaultBase;
+
+        // Construir la URL completa para una mesa
+        function buildFullUrl(tableName) {
+          const base = getComputedBaseUrl();
+          if (!tableName || tableName.trim().toLowerCase() === 'general' || tableName.trim() === '') {
+            return base;
+          }
+          const separator = base.includes('?') ? '&' : '?';
+          return `${base}${separator}mesa=${encodeURIComponent(tableName.trim())}`;
+        }
+
+        // --- Actualizar Vista Previa Individual ---
+        function updateIndividualPreview() {
+          const tableName = tableNameInput.value.trim();
+          const targetUrl = buildFullUrl(tableName);
+
+          // Actualizar Badge
+          if (tableName && tableName.toLowerCase() !== 'general') {
+            standTableBadge.textContent = tableName.toUpperCase();
+            standTableBadge.style.display = 'inline-block';
+          } else {
+            standTableBadge.textContent = 'MENÚ GENERAL';
+            standTableBadge.style.display = 'inline-block';
+          }
+
+          // Actualizar Wi-Fi
+          const ssid = wifiSsidInput.value.trim();
+          const pass = wifiPassInput.value.trim();
+          if (ssid || pass) {
+            standWifiBox.style.display = 'block';
+            standWifiSsid.textContent = ssid || 'No configurada';
+            standWifiPass.textContent = pass || 'Sin clave';
+          } else {
+            standWifiBox.style.display = 'none';
+          }
+
+          // Actualizar texto de URL y links
+          standUrlText.textContent = targetUrl;
+          btnTestUrl.href = targetUrl;
+
+          // Generar QR Code
+          qrcodeCanvas.innerHTML = '';
+          try {
+            if (typeof QRCode !== 'undefined') {
+              qrCodeInstance = new QRCode(qrcodeCanvas, {
+                text: targetUrl,
+                width: 200,
+                height: 200,
+                colorDark: '#2d1a14',
+                colorLight: '#faf7f4',
+                correctLevel: QRCode.CorrectLevel.H
+              });
+            } else {
+              // Fallback con API de QR
+              const img = document.createElement('img');
+              img.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&color=2d1a14&bgcolor=faf7f4&data=${encodeURIComponent(targetUrl)}`;
+              img.alt = 'Código QR';
+              img.width = 200;
+              img.height = 200;
+              qrcodeCanvas.appendChild(img);
+            }
+          } catch (e) {
+            console.error('Error generando QR:', e);
+          }
+        }
+
+        // --- Eventos de Inputs ---
+        tableNameInput.addEventListener('input', () => {
+          // Deseleccionar chips si no coinciden
+          quickChips.forEach((chip) => {
+            chip.classList.toggle('selected', chip.dataset.val.toLowerCase() === tableNameInput.value.trim().toLowerCase());
+          });
+          updateIndividualPreview();
+        });
+
+        baseUrlInput.addEventListener('input', updateIndividualPreview);
+        wifiSsidInput.addEventListener('input', updateIndividualPreview);
+        wifiPassInput.addEventListener('input', updateIndividualPreview);
+
+        // Chips rápidos
+        quickChips.forEach((chip) => {
+          chip.addEventListener('click', () => {
+            quickChips.forEach((c) => c.classList.remove('selected'));
+            chip.classList.add('selected');
+            tableNameInput.value = chip.dataset.val;
+            updateIndividualPreview();
+          });
+        });
+
+        // --- Botones de Acción ---
+        // 1. Imprimir Tarjeta Individual
+        btnPrintCard.addEventListener('click', () => {
+          window.print();
+        });
+
+        // 2. Descargar PNG del QR
+        btnDownloadQr.addEventListener('click', () => {
+          const imgEl = qrcodeCanvas.querySelector('img');
+          const canvasEl = qrcodeCanvas.querySelector('canvas');
+          const tableName = tableNameInput.value.trim() || 'Menu-General';
+          const fileName = `QR-LoNuestroCafe-${tableName.replace(/\s+/g, '_')}.png`;
+
+          if (canvasEl) {
+            const link = document.createElement('a');
+            link.download = fileName;
+            link.href = canvasEl.toDataURL('image/png');
+            link.click();
+            showToast('¡Código QR descargado con éxito!', 'success');
+          } else if (imgEl && imgEl.src) {
+            // Descargar vía Fetch si es imagen remota
+            fetch(imgEl.src)
+              .then((res) => res.blob())
+              .then((blob) => {
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = fileName;
+                a.click();
+                URL.revokeObjectURL(url);
+                showToast('¡Código QR descargado con éxito!', 'success');
+              })
+              .catch(() => {
+                window.open(imgEl.src, '_blank');
+              });
+          }
+        });
+
+        // 3. Copiar Enlace
+        btnCopyUrl.addEventListener('click', async () => {
+          const targetUrl = buildFullUrl(tableNameInput.value.trim());
+          try {
+            await navigator.clipboard.writeText(targetUrl);
+            showToast('¡Enlace copiado al portapapeles!', 'success');
+          } catch (err) {
+            showToast(`URL: ${targetUrl}`, 'info');
+          }
+        });
+
+        // --- PESTAÑA DE LOTE (BATCH) ---
+        const defaultBatchTables = [
+          'Mesa 1', 'Mesa 2', 'Mesa 3', 'Mesa 4',
+          'Mesa 5', 'Mesa 6', 'Mesa 7', 'Mesa 8',
+          'Barra', 'Terraza'
+        ];
+
+        function renderBatchGrid() {
+          batchContainer.innerHTML = '';
+          const ssid = wifiSsidInput.value.trim();
+          const pass = wifiPassInput.value.trim();
+
+          defaultBatchTables.forEach((table) => {
+            const tableUrl = buildFullUrl(table);
+            const card = document.createElement('div');
+            card.className = 'batch-card';
+
+            const qrContainerId = `batch-qr-${table.replace(/\s+/g, '_')}`;
+
+            card.innerHTML = `
+              <div style="font-weight: 800; font-size: 1.1rem; color: var(--primary); margin-bottom: 2px;">
+                Lo Nuestro Café
+              </div>
+              <div style="font-size: 0.95rem; font-weight: 700; color: var(--accent); margin-bottom: 8px;">
+                📍 ${table.toUpperCase()}
+              </div>
+              <div class="mini-qr-box" id="${qrContainerId}"></div>
+              <div style="font-size: 0.72rem; color: var(--primary); font-weight: 600; margin-top: 6px;">
+                Escanea para pedir
+              </div>
+              ${ssid ? `<div style="font-size: 0.65rem; color: var(--muted); margin-top: 4px;">WiFi: ${ssid} | ${pass}</div>` : ''}
+            `;
+
+            batchContainer.appendChild(card);
+
+            // Generar el QR individual
+            const targetContainer = document.getElementById(qrContainerId);
+            if (typeof QRCode !== 'undefined') {
+              new QRCode(targetContainer, {
+                text: tableUrl,
+                width: 128,
+                height: 128,
+                colorDark: '#2d1a14',
+                colorLight: '#faf7f4',
+                correctLevel: QRCode.CorrectLevel.M
+              });
+            } else {
+              const img = document.createElement('img');
+              img.src = `https://api.qrserver.com/v1/create-qr-code/?size=128x128&color=2d1a14&bgcolor=faf7f4&data=${encodeURIComponent(tableUrl)}`;
+              img.alt = table;
+              targetContainer.appendChild(img);
+            }
+          });
+        }
+
+        btnPrintBatch.addEventListener('click', () => {
+          window.print();
+        });
+
+        // --- PESTAÑA DE ESCÁNER DE CÁMARA ---
+        function startScanner() {
+          if (typeof Html5Qrcode === 'undefined') {
+            showToast('Librería de escáner no disponible.', 'error');
+            return;
+          }
+
+          if (!html5QrCodeScanner) {
+            html5QrCodeScanner = new Html5Qrcode('scannerContainer');
+          }
+
+          scannerStatus.textContent = 'Solicitando acceso a la cámara...';
+          btnStartScan.style.display = 'none';
+          btnStopScan.style.display = 'inline-flex';
+
+          html5QrCodeScanner
+            .start(
+              { facingMode: 'environment' },
+              {
+                fps: 10,
+                qrbox: { width: 250, height: 250 }
+              },
+              (decodedText) => {
+                scannerStatus.innerHTML = `✅ <strong>Código detectado:</strong> ${decodedText}`;
+                showToast('¡Código QR detectado! Redirigiendo...', 'success');
+                stopScanner();
+                setTimeout(() => {
+                  window.location.href = decodedText;
+                }, 1200);
+              },
+              (errorMessage) => {
+                // Escaneando continuamente
+              }
+            )
+            .then(() => {
+              scannerStatus.textContent = '🟢 Cámara activa. Apunta hacia el código QR.';
+            })
+            .catch((err) => {
+              scannerStatus.textContent = `❌ Error al abrir cámara: ${err?.message || err}`;
+              btnStartScan.style.display = 'inline-flex';
+              btnStopScan.style.display = 'none';
+            });
+        }
+
+        function stopScanner() {
+          if (html5QrCodeScanner) {
+            html5QrCodeScanner
+              .stop()
+              .then(() => {
+                scannerStatus.textContent = 'Cámara detenida.';
+                btnStartScan.style.display = 'inline-flex';
+                btnStopScan.style.display = 'none';
+              })
+              .catch(() => {});
+          }
+        }
+
+        btnStartScan.addEventListener('click', startScanner);
+        btnStopScan.addEventListener('click', stopScanner);
+
+        // ==========================================
+        // --- GESTIÓN DE ARTÍCULOS DEL MENÚ ---
+        // ==========================================
+        const menuItemAdminForm = document.getElementById('menuItemAdminForm');
+        const itemEditId = document.getElementById('itemEditId');
+        const itemAdminName = document.getElementById('itemAdminName');
+        const itemAdminPrice = document.getElementById('itemAdminPrice');
+        const itemAdminCategory = document.getElementById('itemAdminCategory');
+        const customCategoryWrap = document.getElementById('customCategoryWrap');
+        const itemAdminCustomCategory = document.getElementById('itemAdminCustomCategory');
+        const itemAdminTag = document.getElementById('itemAdminTag');
+        const adminTagChips = document.querySelectorAll('#adminTagChips .tag-chip');
+        const itemAdminDescription = document.getElementById('itemAdminDescription');
+        const itemAdminFileInput = document.getElementById('itemAdminFileInput');
+        const btnAdminSampleImage = document.getElementById('btnAdminSampleImage');
+        const itemAdminImageUrl = document.getElementById('itemAdminImageUrl');
+        const btnAdminSaveItem = document.getElementById('btnAdminSaveItem');
+        const btnAdminCancelEdit = document.getElementById('btnAdminCancelEdit');
+        const adminFormTitle = document.getElementById('adminFormTitle');
+        const adminFormModeBadge = document.getElementById('adminFormModeBadge');
+
+        const itemAdminLivePreview = document.getElementById('itemAdminLivePreview');
+        const itemAdminJsonPreview = document.getElementById('itemAdminJsonPreview');
+        const btnCopyJsonItem = document.getElementById('btnCopyJsonItem');
+        const adminCatalogFilters = document.querySelectorAll('#adminCatalogFilters .chip-btn');
+        const btnCopyFullScript = document.getElementById('btnCopyFullScript');
+        const adminItemsGrid = document.getElementById('adminItemsGrid');
+
+        let currentCatalogFilter = 'todos';
+
+        // Muestra u oculta input para categoría personalizada
+        if (itemAdminCategory) {
+          itemAdminCategory.addEventListener('change', () => {
+            if (itemAdminCategory.value === '__nueva__') {
+              customCategoryWrap.style.display = 'block';
+              itemAdminCustomCategory.focus();
+            } else {
+              customCategoryWrap.style.display = 'none';
+            }
+            updateAdminPreview();
+          });
+        }
+
+        // Selección rápida de tags
+        if (adminTagChips) {
+          adminTagChips.forEach((chip) => {
+            chip.addEventListener('click', () => {
+              if (itemAdminTag) {
+                itemAdminTag.value = chip.dataset.tag;
+                updateAdminPreview();
+              }
+            });
+          });
+        }
+
+        // Subida de imagen desde el equipo con compresión automática
+        if (itemAdminFileInput) {
+          itemAdminFileInput.addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+
+            showToast('⏳ Procesando y optimizando imagen...', 'info');
+
+            const reader = new FileReader();
+            reader.onload = function (evt) {
+              const img = new Image();
+              img.onload = function () {
+                const canvas = document.createElement('canvas');
+                let width = img.width;
+                let height = img.height;
+                const maxDim = 800; // Máximo ancho o alto para rendimiento y límites de base de datos
+
+                if (width > maxDim || height > maxDim) {
+                  if (width > height) {
+                    height = Math.round((height * maxDim) / width);
+                    width = maxDim;
+                  } else {
+                    width = Math.round((width * maxDim) / height);
+                    height = maxDim;
+                  }
+                }
+
+                canvas.width = width;
+                canvas.height = height;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, width, height);
+
+                // Comprimir en JPEG calidad 0.78 (tamaño óptimo ~50KB - 90KB)
+                const compressedBase64 = canvas.toDataURL('image/jpeg', 0.78);
+
+                if (itemAdminImageUrl) {
+                  itemAdminImageUrl.value = compressedBase64;
+                  updateAdminPreview();
+                  showToast('📸 Foto optimizada y lista para guardar', 'success');
+                }
+              };
+              img.onerror = function () {
+                if (itemAdminImageUrl) {
+                  itemAdminImageUrl.value = evt.target.result;
+                  updateAdminPreview();
+                }
+              };
+              img.src = evt.target.result;
+            };
+            reader.readAsDataURL(file);
+          });
+        }
+
+        // Sugerir foto de ejemplo de alta calidad
+        if (btnAdminSampleImage) {
+          btnAdminSampleImage.addEventListener('click', () => {
+            const cat = getEffectiveCategory();
+            const coffeeImages = [
+              'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=500&q=75',
+              'https://images.unsplash.com/photo-1510591509098-f4fdc6d0ff04?auto=format&fit=crop&w=500&q=75',
+              'https://images.unsplash.com/photo-1572442388796-11668a67e53d?auto=format&fit=crop&w=500&q=75',
+              'https://images.unsplash.com/photo-1578314675249-a6910f80cc4e?auto=format&fit=crop&w=500&q=75'
+            ];
+            const dessertImages = [
+              'https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&w=500&q=75',
+              'https://images.unsplash.com/photo-1565958011703-44f9829ba187?auto=format&fit=crop&w=500&q=75',
+              'https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=500&q=75'
+            ];
+            const pool = cat === 'cafes' ? coffeeImages : dessertImages;
+            const chosen = pool[Math.floor(Math.random() * pool.length)];
+            itemAdminImageUrl.value = chosen;
+            updateAdminPreview();
+            showToast('🖼️ Imagen de muestra seleccionada', 'info');
+          });
+        }
+
+        function getEffectiveCategory() {
+          if (!itemAdminCategory) return 'postres';
+          if (itemAdminCategory.value === '__nueva__') {
+            return (itemAdminCustomCategory.value.trim().toLowerCase() || 'general');
+          }
+          return itemAdminCategory.value;
+        }
+
+        function getPreviewData() {
+          const name = (itemAdminName && itemAdminName.value.trim()) || 'Nombre del Artículo';
+          const price = itemAdminPrice && itemAdminPrice.value !== '' ? parseFloat(itemAdminPrice.value) : 0;
+          const category = getEffectiveCategory();
+          const tag = (itemAdminTag && itemAdminTag.value.trim()) || 'Nuevo';
+          const desc = (itemAdminDescription && itemAdminDescription.value.trim()) || 'Aquí se mostrará la descripción detallada de ingredientes, preparación y notas especiales...';
+          const image = (itemAdminImageUrl && itemAdminImageUrl.value.trim()) || (category === 'cafes' 
+            ? 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=500&q=75'
+            : 'https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&w=500&q=75');
+          const id = itemEditId && itemEditId.value ? Number(itemEditId.value) : 'generado_al_guardar';
+
+          return { id, name, price, description: desc, category, tag, image };
+        }
+
+        function updateAdminPreview() {
+          if (!itemAdminLivePreview) return;
+          const data = getPreviewData();
+          const formattedPrice = window.formatMoney ? window.formatMoney(data.price) : `${data.price.toFixed(2)} €`;
+
+          itemAdminLivePreview.innerHTML = `
+            <article class="product-card" style="box-shadow: 0 10px 25px rgba(45,26,20,0.12); margin: 0 auto; max-width: 360px;">
+              <img 
+                class="product-image" 
+                src="${data.image}" 
+                alt="${data.name}" 
+                loading="lazy" 
+                style="height: 180px; width: 100%; object-fit: cover;"
+                onerror="this.src='logo.jpg'"
+              />
+              <div class="product-body">
+                <div class="product-top">
+                  <h3 class="product-name">${data.name}</h3>
+                  <span class="product-price">${formattedPrice}</span>
+                </div>
+                <p class="product-description">${data.description}</p>
+                <div class="product-footer">
+                  <span class="product-tag">${data.tag}</span>
+                  <button class="add-btn" type="button" style="pointer-events: none; opacity: 0.9;">Agregar</button>
+                </div>
+              </div>
+            </article>
+          `;
+
+          if (itemAdminJsonPreview) {
+            itemAdminJsonPreview.textContent = JSON.stringify(data, null, 2);
+          }
+        }
+
+        // Detectar cambios en tiempo real en los inputs del formulario
+        [itemAdminName, itemAdminPrice, itemAdminTag, itemAdminDescription, itemAdminImageUrl, itemAdminCustomCategory].forEach((inp) => {
+          if (inp) {
+            inp.addEventListener('input', updateAdminPreview);
+          }
+        });
+
+        // Envío del Formulario (Guardar / Actualizar)
+        if (menuItemAdminForm) {
+          menuItemAdminForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const name = itemAdminName.value.trim();
+            const price = parseFloat(itemAdminPrice.value);
+            const category = getEffectiveCategory();
+            const tag = itemAdminTag.value.trim() || 'Nuevo';
+            const description = itemAdminDescription.value.trim();
+            let image = itemAdminImageUrl.value.trim();
+
+            if (!image) {
+              image = category === 'cafes'
+                ? 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=500&q=75'
+                : 'https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&w=500&q=75';
+            }
+
+            if (!name || isNaN(price) || !description) {
+              showToast('⚠️ Completa los campos requeridos', 'warning');
+              return;
+            }
+
+            const isEditing = Boolean(itemEditId.value);
+            const id = isEditing ? Number(itemEditId.value) : Date.now();
+
+            const newItem = {
+              id,
+              name,
+              price,
+              description,
+              category,
+              tag,
+              image
+            };
+
+            // Guardar usando saveCustomItem si está disponible para sincronización inmediata
+            try {
+              if (typeof window.saveCustomItem === 'function') {
+                window.saveCustomItem(newItem);
+              } else {
+                const storedItems = JSON.parse(localStorage.getItem('lo_nuestro_custom_menu_items') || '[]');
+                const existIdx = storedItems.findIndex((it) => it.id === id);
+                if (existIdx >= 0) storedItems[existIdx] = newItem;
+                else storedItems.push(newItem);
+                localStorage.setItem('lo_nuestro_custom_menu_items', JSON.stringify(storedItems));
+
+                const deletedIds = JSON.parse(localStorage.getItem('lo_nuestro_deleted_menu_ids') || '[]');
+                const cleanDeleted = deletedIds.filter((did) => did !== id);
+                if (cleanDeleted.length !== deletedIds.length) {
+                  localStorage.setItem('lo_nuestro_deleted_menu_ids', JSON.stringify(cleanDeleted));
+                }
+
+                if (window.db) {
+                  try { window.db.collection('custom_menu_items').doc(String(id)).set(newItem).catch(() => {}); } catch(e) {}
+                }
+              }
+            } catch (err) {
+              showToast('Error al guardar. Intenta de nuevo.', 'error');
+              return;
+            }
+
+            showToast(isEditing ? `✅ ¡"${name}" actualizado!` : `🎉 ¡"${name}" publicado en el menú!`, 'success');
+
+            resetAdminForm();
+            renderAdminCatalog(currentCatalogFilter);
+          });
+        }
+
+        function resetAdminForm() {
+          if (!menuItemAdminForm) return;
+          menuItemAdminForm.reset();
+          if (itemEditId) itemEditId.value = '';
+          if (itemAdminCategory) itemAdminCategory.value = 'postres';
+          if (customCategoryWrap) customCategoryWrap.style.display = 'none';
+          if (itemAdminCustomCategory) itemAdminCustomCategory.value = '';
+          if (itemAdminTag) itemAdminTag.value = 'Nuevo';
+          if (adminFormTitle) adminFormTitle.textContent = '➕ Subir Nuevo Artículo';
+          if (adminFormModeBadge) adminFormModeBadge.style.display = 'none';
+          if (btnAdminCancelEdit) btnAdminCancelEdit.style.display = 'none';
+          if (btnAdminSaveItem) btnAdminSaveItem.textContent = '💾 Publicar Artículo en el Menú';
+          updateAdminPreview();
+        }
+
+        if (btnAdminCancelEdit) {
+          btnAdminCancelEdit.addEventListener('click', resetAdminForm);
+        }
+
+        // Leer artículos combinando base + localStorage (robusto, sin depender de window.getAllMenuItems)
+        function getAdminMenuItems() {
+          const base = window.defaultMenuItems || [];
+          let custom = [];
+          let deleted = [];
+          try { custom = JSON.parse(localStorage.getItem('lo_nuestro_custom_menu_items') || '[]'); } catch(e) {}
+          try { deleted = JSON.parse(localStorage.getItem('lo_nuestro_deleted_menu_ids') || '[]'); } catch(e) {}
+          let list = base.filter((it) => !deleted.includes(it.id));
+          custom.forEach((cItem) => {
+            if (!deleted.includes(cItem.id)) {
+              const idx = list.findIndex((it) => it.id === cItem.id);
+              if (idx >= 0) list[idx] = cItem;
+              else list.push(cItem);
+            }
+          });
+          return list;
+        }
+
+        // Renderizado del Catálogo de Administración
+        function renderAdminCatalog(filter = 'todos') {
+          if (!adminItemsGrid) return;
+
+          currentCatalogFilter = filter;
+          const allItems = getAdminMenuItems();
+
+          let filtered = allItems;
+          if (filter === 'custom') {
+            filtered = allItems.filter((it) => it.id > 100);
+          } else if (filter !== 'todos') {
+            filtered = allItems.filter((it) => it.category === filter);
+          }
+
+          if (filtered.length === 0) {
+            adminItemsGrid.innerHTML = `
+              <div style="grid-column: 1 / -1; text-align: center; padding: 40px 20px; color: var(--muted); background: rgba(255,255,255,0.5); border-radius: 16px; border: 1px dashed var(--line);">
+                <p style="font-size: 1.1rem; margin: 0 0 6px 0;">🍃 No hay artículos en esta categoría.</p>
+                <small>Usa el formulario superior para añadir nuevos productos al menú.</small>
+              </div>
+            `;
+            return;
+          }
+
+          adminItemsGrid.innerHTML = filtered
+            .map((item) => {
+              const formattedPrice = window.formatMoney ? window.formatMoney(item.price) : `${item.price.toFixed(2)} €`;
+              const isCustom = item.id > 100;
+              return `
+                <div class="admin-catalog-card" style="background: rgba(255,255,255,0.85); border: 1px solid var(--line); border-radius: 16px; padding: 14px; display: flex; gap: 14px; align-items: center; box-shadow: 0 4px 14px rgba(45,26,20,0.04); transition: transform 0.2s ease, box-shadow 0.2s ease;">
+                  <img 
+                    src="${item.image}" 
+                    alt="${item.name}" 
+                    loading="lazy"
+                    style="width: 72px; height: 72px; object-fit: cover; border-radius: 12px; border: 1px solid var(--line); flex-shrink: 0;"
+                    onerror="this.src='logo.jpg'"
+                  />
+                  <div style="flex: 1; min-width: 0;">
+                    <div style="display: flex; gap: 6px; align-items: center; margin-bottom: 2px;">
+                      <span style="font-size: 0.68rem; font-weight: 700; text-transform: uppercase; background: var(--accent-soft); color: var(--accent-strong); padding: 2px 7px; border-radius: 999px;">
+                        ${item.category}
+                      </span>
+                      <span style="font-size: 0.7rem; color: var(--muted); font-weight: 600;">
+                        ${item.tag || 'Clásico'}
+                      </span>
+                      ${isCustom ? `<span style="font-size: 0.65rem; background: #e0f2fe; color: #0369a1; padding: 1px 6px; border-radius: 6px; font-weight: 700;">NUEVO</span>` : ''}
+                    </div>
+                    <div style="font-size: 0.95rem; font-weight: 700; color: var(--primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${item.name}">
+                      ${item.name}
+                    </div>
+                    <div style="font-size: 0.9rem; font-weight: 800; color: var(--accent-strong); margin-top: 2px;">
+                      ${formattedPrice}
+                    </div>
+                  </div>
+                  <div style="display: flex; flex-direction: column; gap: 6px; flex-shrink: 0;">
+                    <button class="chip-btn" data-action="edit" data-id="${item.id}" type="button" style="padding: 4px 10px; font-size: 0.76rem;" title="Editar">
+                      ✏️
+                    </button>
+                    <button class="chip-btn" data-action="delete" data-id="${item.id}" type="button" style="padding: 4px 10px; font-size: 0.76rem; color: #b91c1c; border-color: rgba(185,28,28,0.2);" title="Eliminar del menú">
+                      🗑️
+                    </button>
+                  </div>
+                </div>
+              `;
+            })
+            .join('');
+        }
+
+        // Delegación de Acciones de Editar y Eliminar en el Catálogo
+        if (adminItemsGrid) {
+          adminItemsGrid.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-action]');
+            if (!btn) return;
+
+            const action = btn.dataset.action;
+            const itemId = Number(btn.dataset.id);
+            const allItems = getAdminMenuItems();
+            const targetItem = allItems.find((it) => it.id === itemId);
+
+            if (!targetItem) return;
+
+            if (action === 'edit') {
+              if (itemEditId) itemEditId.value = targetItem.id;
+              if (itemAdminName) itemAdminName.value = targetItem.name;
+              if (itemAdminPrice) itemAdminPrice.value = targetItem.price;
+
+              if (itemAdminCategory) {
+                if (['cafes', 'postres'].includes(targetItem.category)) {
+                  itemAdminCategory.value = targetItem.category;
+                  if (customCategoryWrap) customCategoryWrap.style.display = 'none';
+                } else {
+                  itemAdminCategory.value = '__nueva__';
+                  if (customCategoryWrap) customCategoryWrap.style.display = 'block';
+                  if (itemAdminCustomCategory) itemAdminCustomCategory.value = targetItem.category;
+                }
+              }
+
+              if (itemAdminTag) itemAdminTag.value = targetItem.tag || 'Nuevo';
+              if (itemAdminDescription) itemAdminDescription.value = targetItem.description;
+              if (itemAdminImageUrl) itemAdminImageUrl.value = targetItem.image;
+
+              if (adminFormTitle) adminFormTitle.textContent = '✏️ Editar Artículo';
+              if (adminFormModeBadge) adminFormModeBadge.style.display = 'inline-block';
+              if (btnAdminCancelEdit) btnAdminCancelEdit.style.display = 'inline-flex';
+              if (btnAdminSaveItem) btnAdminSaveItem.textContent = '💾 Guardar Cambios';
+
+              updateAdminPreview();
+              if (menuItemAdminForm) {
+                menuItemAdminForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              }
+              showToast(`Editando "${targetItem.name}"`, 'info');
+            } else if (action === 'delete') {
+              const confirmMsg = `¿Deseas eliminar "${targetItem.name}" del menú?`;
+              if (window.confirm(confirmMsg)) {
+                // Eliminar de localStorage (robusto, sin efectos secundarios sobre el DOM)
+                try {
+                  const storedItems = JSON.parse(localStorage.getItem('lo_nuestro_custom_menu_items') || '[]');
+                  const cleanStored = storedItems.filter((it) => it.id !== targetItem.id);
+                  localStorage.setItem('lo_nuestro_custom_menu_items', JSON.stringify(cleanStored));
+
+                  const deletedIds = JSON.parse(localStorage.getItem('lo_nuestro_deleted_menu_ids') || '[]');
+                  if (!deletedIds.includes(targetItem.id)) {
+                    deletedIds.push(targetItem.id);
+                    localStorage.setItem('lo_nuestro_deleted_menu_ids', JSON.stringify(deletedIds));
+                  }
+
+                  // Sincronizar con Firestore si esta disponible
+                  if (window.db) {
+                    try { window.db.collection('custom_menu_items').doc(String(targetItem.id)).delete().catch(() => {}); } catch(e) {}
+                  }
+                } catch(err) {}
+
+                showToast(`🗑️ "${targetItem.name}" eliminado del menú`, 'info');
+                if (itemEditId && Number(itemEditId.value) === targetItem.id) {
+                  resetAdminForm();
+                }
+                renderAdminCatalog(currentCatalogFilter);
+              }
+            }
+          });
+        }
+
+        // Filtros de Catálogo
+        if (adminCatalogFilters) {
+          adminCatalogFilters.forEach((chip) => {
+            chip.addEventListener('click', () => {
+              adminCatalogFilters.forEach((c) => c.classList.remove('selected'));
+              chip.classList.add('selected');
+              renderAdminCatalog(chip.dataset.filter);
+            });
+          });
+        }
+
+        // Copiar JSON del artículo individual
+        if (btnCopyJsonItem) {
+          btnCopyJsonItem.addEventListener('click', () => {
+            const data = getPreviewData();
+            navigator.clipboard.writeText(JSON.stringify(data, null, 2)).then(() => {
+              showToast('📋 JSON copiado al portapapeles', 'success');
+            }).catch(() => {
+              showToast('Error al copiar al portapapeles', 'warning');
+            });
+          });
+        }
+
+        // Copiar código del catálogo completo para script.js
+        if (btnCopyFullScript) {
+          btnCopyFullScript.addEventListener('click', () => {
+            const allItems = typeof window.getAllMenuItems === 'function' ? window.getAllMenuItems() : [];
+            const code = 'const defaultMenuItems = ' + JSON.stringify(allItems, null, 2) + ';';
+            navigator.clipboard.writeText(code).then(() => {
+              showToast('📋 Lista copiada para script.js', 'success');
+            }).catch(() => {
+              showToast('Error al copiar', 'warning');
+            });
+          });
+        }
+
+        // Botón de acceso directo en el encabezado
+        const headerAdminBtn = document.getElementById('headerAdminBtn');
+        function switchToAdminTab() {
+          const menuTabBtn = document.querySelector('[data-tab="tabMenuAdmin"]');
+          if (menuTabBtn) {
+            menuTabBtn.click();
+            menuTabBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        }
+
+        if (headerAdminBtn) {
+          headerAdminBtn.addEventListener('click', switchToAdminTab);
+        }
+
+        // Revisar si viene con parámetro en la URL (?tab=articulos o ?tab=menu o #tabMenuAdmin)
+        const urlParams = new URLSearchParams(window.location.search);
+        const tabParam = urlParams.get('tab');
+        if (tabParam === 'articulos' || tabParam === 'menu' || tabParam === 'admin' || window.location.hash === '#tabMenuAdmin') {
+          switchToAdminTab();
+        }
+
+        // Inicializar preview al cargar
+        updateIndividualPreview();
+        updateAdminPreview();
+      })();
+    </script>
+  </body>
+</html>

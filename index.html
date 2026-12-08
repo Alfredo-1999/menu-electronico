@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lo Nuestro Café</title>
+    <meta
+      name="description"
+      content="Menú digital de café para Lo Nuestro Café."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css?v=3.0" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="topbar">
+        <div class="brand-wrap">
+          <img src="logo.png?v=3" alt="Lo Nuestro Postres y Café" class="brand-logo" />
+        </div>
+        <div class="header-actions">
+          <button class="whatsapp-pill" id="headerWhatsappBtn" type="button">Pedir por WhatsApp</button>
+          <button class="order-pill" type="button">Ver pedido</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <section class="hero">
+          <div class="hero-copy">
+            <span class="badge">Hogar de sabor y aroma</span>
+            <h2>Disfruta tu momento favorito.</h2>
+            <p>
+              Café artesanal, postres caseros y bebidas frías para acompañar cada
+              pausa del día.
+            </p>
+          </div>
+          
+          
+        </section>
+
+        <nav class="category-tabs" aria-label="Categorías del menú">
+          <button class="tab active" data-category="todos" type="button">✨ Todos</button>
+          <button class="tab" data-category="cafes" type="button">☕ Cafés</button>
+          <button class="tab" data-category="postres" type="button">🍰 Postres</button>
+        </nav>
+
+        <!-- Barra de Búsqueda Rápida -->
+        <div class="search-container">
+          <div class="search-box">
+            <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input 
+              type="text" 
+              id="menuSearchInput" 
+              class="menu-search-input" 
+              placeholder="Buscar café, postre, ingrediente..." 
+              autocomplete="off"
+            />
+            <button type="button" id="clearSearchBtn" class="clear-search-btn" aria-label="Limpiar búsqueda" style="display: none;">&times;</button>
+          </div>
+        </div>
+
+        <section class="menu-layout">
+          <div class="products-panel">
+            <div id="menuGrid" class="menu-grid" aria-live="polite"></div>
+          </div>
+
+          <aside class="order-panel">
+            <div class="order-card">
+              <div class="order-header">
+                <h3>Tu pedido</h3>
+                <span id="itemCount" class="count-badge">0</span>
+              </div>
+
+              <div class="order-table-box">
+                <label for="tableInput">📍 Mesa / Ubicación:</label>
+                <div class="table-input-wrap">
+                  <input type="text" id="tableInput" placeholder="Ej: Mesa 1, Barra..." maxlength="30" />
+                </div>
+              </div>
+
+              <div id="cartItems" class="cart-items">
+                <p class="empty-state">Aún no has agregado productos.</p>
+              </div>
+
+              <div class="summary-box">
+                <div class="summary-row">
+                  <span>Subtotal</span>
+                  <strong id="subtotal">0,00 €</strong>
+                </div>
+                <div class="summary-row">
+                  <span>Servicio</span>
+                  <strong id="serviceFee">0,00 €</strong>
+                </div>
+                <div class="summary-row total">
+                  <span>Total</span>
+                  <strong id="total">0,00 €</strong>
+                </div>
+              </div>
+
+              <button id="checkoutBtn" class="checkout-btn" type="button">Confirmar pedido</button>
+            </div>
+          </aside>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <div>
+          <p>© Lo Nuestro Café. Hecho con pasión por el buen café.</p>
+        </div>
+      </footer>
+    </div>
+
+    <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+    <!-- Botón Flotante del Carrito Prominente -->
+    <button
+      class="floating-cart-btn"
+      id="floatingCartBtn"
+      type="button"
+      aria-label="Ver pedido actual"
+    >
+      <span class="cart-btn-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="9" cy="21" r="1"></circle>
+          <circle cx="20" cy="21" r="1"></circle>
+          <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+        </svg>
+        <span id="floatingCartBadge" class="floating-cart-badge">0</span>
+      </span>
+      <span class="cart-btn-text">Ver Pedido</span>
+      <span id="floatingCartTotal" class="cart-btn-total">0,00 €</span>
+    </button>
+
+    <button
+      class="floating-whatsapp"
+      id="floatingWhatsappBtn"
+      type="button"
+      aria-label="Pedir por WhatsApp"
+    >
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" style="margin-right: 6px;">
+        <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.312.045-.634.073-1.028-.052-.401-.127-1.342-.51-2.42-1.472-1.345-1.202-1.89-2.316-2.029-2.559-.14-.244-.149-.526-.008-.752.115-.184.288-.314.432-.472.112-.123.167-.184.25-.017.084.167.558 1.365.607 1.464.048.099.08.214.016.34-.064.126-.096.204-.192.316-.096.112-.204.25-.292.336-.1.098-.204.205-.088.405.116.2 0.518.856 1.11 1.383.762.679 1.404.889 1.604.989.2.1.317.088.435-.047.118-.135.503-.585.637-.785.134-.2.268-.167.45-.1.182.067 1.154.544 1.352.643.198.099.33.149.379.232.049.083.049.48-.095.885z"/>
+        <path d="M12 2C6.48 2 2 6.48 2 12c0 1.82.487 3.53 1.338 5L2 22l5.145-1.314C8.59 21.498 10.245 22 12 22c5.52 0 10-4.48 10-10S17.52 2 12 2zm0 18c-1.614 0-3.13-.448-4.43-1.226l-.317-.189-3.298.843.878-3.21-.207-.33C3.784 14.547 3.333 13.308 3.333 12c0-4.78 3.887-8.667 8.667-8.667 4.78 0 8.667 3.887 8.667 8.667 0 4.78-3.887 8.667-8.667 8.667z"/>
+      </svg>
+      WhatsApp
+    </button>
+
+    <!-- Modal Formulario de Pedido WhatsApp -->
+    <div id="orderModal" class="order-modal-backdrop" aria-hidden="true">
+      <div class="order-modal" role="dialog" aria-labelledby="modalTitle" aria-modal="true">
+        <div class="modal-header">
+          <div>
+            <span class="modal-badge">Formulario de Pedido</span>
+            <h3 id="modalTitle">Enviar Pedido a WhatsApp</h3>
+          </div>
+          <button type="button" class="modal-close-btn" id="modalCloseBtn" aria-label="Cerrar modal">&times;</button>
+        </div>
+
+        <div class="modal-body">
+          <!-- Resumen de items del pedido -->
+          <div class="modal-summary-section">
+            <h4>📋 Resumen de tu selección</h4>
+            <div id="modalOrderItems" class="modal-order-items"></div>
+            <div class="modal-total-bar">
+              <span>Total a Pagar:</span>
+              <strong id="modalOrderTotal">0,00 €</strong>
+            </div>
+          </div>
+
+          <!-- Formulario de datos -->
+          <form id="orderForm" class="order-form">
+            <div class="form-field">
+              <label for="customerName">👤 Tu Nombre y Apellido <span class="required">*</span></label>
+              <input type="text" id="customerName" required placeholder="Ej: Carlos Pérez" autocomplete="name" />
+            </div>
+
+            <div class="form-field">
+              <label>📍 ¿Dónde te encuentras? / Tipo de entrega <span class="required">*</span></label>
+              <div class="delivery-options">
+                <label class="delivery-opt-label">
+                  <input type="radio" name="orderType" value="mesa" checked />
+                  <span>🍽️ En mesa</span>
+                </label>
+                <label class="delivery-opt-label">
+                  <input type="radio" name="orderType" value="llevar" />
+                  <span>🛍️ Para llevar</span>
+                </label>
+                <label class="delivery-opt-label">
+                  <input type="radio" name="orderType" value="delivery" />
+                  <span>🛵 Delivery</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-field" id="tableFieldWrap">
+              <label for="modalTableInput">📍 Número de Mesa / Ubicación</label>
+              <input type="text" id="modalTableInput" placeholder="Ej: Mesa 3, Barra, Terraza" />
+            </div>
+
+            <div class="form-field" id="addressFieldWrap" style="display: none;">
+              <label for="modalAddressInput">🏠 Dirección de Entrega</label>
+              <input type="text" id="modalAddressInput" placeholder="Calle, edificio, casa, punto de referencia..." />
+            </div>
+
+            <div class="form-field">
+              <label for="paymentMethod">💳 Método de Pago preferido</label>
+              <select id="paymentMethod" class="form-select">
+                <option value="Pago Móvil">📲 Pago Móvil</option>
+                <option value="Efectivo (€ / Bs)">💵 Efectivo (€ / Bs)</option>
+                <option value="Zelle">🇺🇸 Zelle</option>
+                <option value="Binance">🟡 Binance</option>
+                <option value="Transferencia Bancaria">🏦 Transferencia Bancaria</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label for="orderNotes">📝 Notas o instrucciones (Opcional)</label>
+              <textarea id="orderNotes" rows="2" placeholder="Ej: Sin azúcar, leche deslactosada, servilletas extras..."></textarea>
+            </div>
+
+            <button type="submit" id="sendWhatsAppBtn" class="whatsapp-submit-btn">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.312.045-.634.073-1.028-.052-.401-.127-1.342-.51-2.42-1.472-1.345-1.202-1.89-2.316-2.029-2.559-.14-.244-.149-.526-.008-.752.115-.184.288-.314.432-.472.112-.123.167-.184.25-.017.084.167.558 1.365.607 1.464.048.099.08.214.016.34-.064.126-.096.204-.192.316-.096.112-.204.25-.292.336-.1.098-.204.205-.088.405.116.2 0.518.856 1.11 1.383.762.679 1.404.889 1.604.989.2.1.317.088.435-.047.118-.135.503-.585.637-.785.134-.2.268-.167.45-.1.182.067 1.154.544 1.352.643.198.099.33.149.379.232.049.083.049.48-.095.885z"/>
+                <path d="M12 2C6.48 2 2 6.48 2 12c0 1.82.487 3.53 1.338 5L2 22l5.145-1.314C8.59 21.498 10.245 22 12 22c5.52 0 10-4.48 10-10S17.52 2 12 2zm0 18c-1.614 0-3.13-.448-4.43-1.226l-.317-.189-3.298.843.878-3.21-.207-.33C3.784 14.547 3.333 13.308 3.333 12c0-4.78 3.887-8.667 8.667-8.667 4.78 0 8.667 3.887 8.667 8.667 0 4.78-3.887 8.667-8.667 8.667z"/>
+              </svg>
+              <span>Enviar Pedido a WhatsApp</span>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <script src="firebase-config.js?v=2.2"></script>
+    <script src="script.js?v=2.2"></script>
+  </body>
+</html>

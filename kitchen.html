@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lo Nuestro Café | Panel de Cocina</title>
+    <meta name="description" content="Panel de cocina en tiempo real para gestión de comandas y pedidos." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css?v=2.2" />
+    <style>
+      .kitchen-topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 16px;
+        padding: 16px 0 24px;
+        border-bottom: 1px solid var(--line);
+        margin-bottom: 24px;
+      }
+      .kitchen-stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 14px;
+        margin-bottom: 24px;
+      }
+      .kitchen-stat-card {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        padding: 16px 20px;
+        box-shadow: var(--shadow);
+      }
+      .kitchen-stat-card strong {
+        font-size: 1.8rem;
+        display: block;
+        color: var(--primary);
+        line-height: 1.2;
+      }
+      .kitchen-stat-card span {
+        font-size: 0.82rem;
+        color: var(--muted);
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+      .order-total-badge {
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: var(--accent-strong);
+      }
+      .kitchen-order-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+      .btn-back-menu {
+        background: rgba(45, 26, 20, 0.06);
+        color: var(--primary);
+        padding: 10px 18px;
+        border-radius: 999px;
+        text-decoration: none;
+        font-weight: 700;
+        transition: all 0.2s ease;
+      }
+      .btn-back-menu:hover {
+        background: var(--primary);
+        color: #fff;
+      }
+      .empty-kitchen-box {
+        grid-column: 1 / -1;
+        text-align: center;
+        padding: 48px 24px;
+        background: var(--panel);
+        border-radius: 24px;
+        border: 1px dashed var(--line);
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="kitchen-topbar">
+        <div class="brand-wrap">
+          <div class="brand-mark">L</div>
+          <div>
+            <p class="eyebrow">Panel de control de comandas</p>
+            <h1>Cocina en Vivo</h1>
+          </div>
+        </div>
+        <div>
+          <a class="btn-back-menu" href="index.html">← Ir al Menú de Clientes</a>
+        </div>
+      </header>
+
+      <section class="kitchen-stats-grid">
+        <div class="kitchen-stat-card">
+          <strong id="statPending">0</strong>
+          <span>Pendientes</span>
+        </div>
+        <div class="kitchen-stat-card">
+          <strong id="statPreparing">0</strong>
+          <span>En Preparación</span>
+        </div>
+        <div class="kitchen-stat-card">
+          <strong id="statReady">0</strong>
+          <span>Listos para entrega</span>
+        </div>
+      </section>
+
+      <nav class="category-tabs" aria-label="Filtro de comandas">
+        <button class="tab active" data-kitchen-filter="activos" type="button">Activos</button>
+        <button class="tab" data-kitchen-filter="Pendiente" type="button">Pendientes</button>
+        <button class="tab" data-kitchen-filter="Preparando" type="button">En Preparación</button>
+        <button class="tab" data-kitchen-filter="Listo" type="button">Listos</button>
+        <button class="tab" data-kitchen-filter="todos" type="button">Historial Completo</button>
+      </nav>
+
+      <main>
+        <div id="kitchenOrdersContainer" class="kitchen-list" aria-live="polite"></div>
+      </main>
+    </div>
+
+    <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" defer></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" defer></script>
+    <script src="firebase-config.js?v=2.1" defer></script>
+    <script src="kitchen.js?v=2.1" defer></script>
+  </body>
+</html>

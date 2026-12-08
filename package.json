@@ -1,0 +1,9 @@
+{
+  "scripts": {
+    "build": "node scripts/generate-firebase-config.js"
+  },
+  "devDependencies": {
+    "firebase-tools": "^15.36.0",
+    "jimp": "^1.6.1"
+  }
+}
